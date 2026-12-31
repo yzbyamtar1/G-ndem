@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gündem Pusulası</title>
+<style>
+:root {
+  --site-primary: #153c36;
+  --site-on-primary: #ffffff;
+  --site-secondary: #e8b66a;
+  --site-on-secondary: #1d2924;
+  --site-background: #f3f1eb;
+  --site-on-background: #18231f;
+  --site-font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --site-font-heading: Georgia, "Times New Roman", serif;
+  --site-heading-scale: 1;
+  --site-spacing-scale: 1;
+  --site-radius-scale: 1;
+  --site-decoration-opacity: 1;
+  --surface: light-dark(#ffffff, #202824);
+  --surface-2: light-dark(#e9eee9, #29342f);
+  --muted: light-dark(#64736b, #a9b7af);
+  --line: light-dark(#dce3dc, #3a4840);
+  --accent: #b35c3f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--site-font-body); background: var(--site-background); color: var(--site-on-background); }
+button, input { font: inherit; }
+.app { min-height: 100vh; width: 100%; border-radius: 0; background-color: var(--site-background); color: var(--site-on-background); }
+.topbar { background: var(--site-primary); color: var(--site-on-primary); padding: calc(16px * var(--site-spacing-scale)) clamp(18px, 4vw, 56px); display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.brand { display:flex; align-items:center; gap:12px; font-weight:750; letter-spacing:-.03em; }
+.brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:var(--site-secondary); color:var(--site-on-secondary); font-family:var(--site-font-heading); font-size:22px; }
+.brand small { display:block; color:#c3d2ca; font-size:10px; letter-spacing:.17em; text-transform:uppercase; margin-top:2px; }
+.top-actions { display:flex; align-items:center; gap:10px; }
+.date-label { font-size:12px; color:#d2ded7; }
+.icon-btn { border:1px solid #ffffff40; background:#ffffff12; color:white; padding:9px 12px; border-radius:999px; cursor:pointer; }
+.hero { padding: clamp(30px, 5vw, 58px) clamp(18px, 4vw, 56px) 26px; background:var(--site-primary); color:white; position:relative; overflow:hidden; }
+.hero:after { content:""; position:absolute; width:330px; height:330px; border:1px solid #ffffff18; border-radius:50%; right:5%; top:-190px; box-shadow:0 0 0 38px #ffffff08, 0 0 0 78px #ffffff05; opacity:var(--site-decoration-opacity); pointer-events:none; }
+.eyebrow { color:var(--site-secondary); text-transform:uppercase; letter-spacing:.19em; font-size:10px; font-weight:800; }
+h1 { font-family:var(--site-font-heading); font-size:clamp(38px, 6vw, 68px); line-height:1.02; letter-spacing:-.045em; font-weight:500; max-width:760px; margin:14px 0 14px; }
+.hero p { max-width:610px; color:#d2ded7; line-height:1.65; margin:0; font-size:14px; }
+.hero-bottom { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:30px; border-top:1px solid #ffffff26; padding-top:17px; color:#c5d3cb; font-size:11px; }
+.live-dot { display:inline-block; width:7px; height:7px; background:#e8b66a; border-radius:50%; margin-right:8px; box-shadow:0 0 0 4px #e8b66a25; }
+main { max-width:1440px; margin:auto; padding:26px clamp(18px, 4vw, 56px) 60px; }
+.toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+.tabs { display:flex; flex-wrap:wrap; gap:7px; }
+.tab { border:1px solid var(--line); background:var(--surface); color:var(--muted); padding:9px 13px; border-radius:999px; font-size:12px; cursor:pointer; transition:.18s; }
+.tab.active { background:var(--site-primary); border-color:var(--site-primary); color:var(--site-on-primary); }
+.search-wrap { position:relative; min-width:min(100%, 250px); }
+.search-wrap input { width:100%; border:1px solid var(--line); border-radius:999px; padding:10px 15px 10px 36px; outline:none; background:var(--surface); color:var(--site-on-background); font-size:12px; }
+.search-wrap input:focus { border-color:var(--site-primary); box-shadow:0 0 0 3px #153c361a; }
+.search-icon { position:absolute; left:13px; top:8px; color:var(--muted); font-size:16px; }
+.section-head { display:flex; align-items:end; justify-content:space-between; margin:28px 0 14px; gap:12px; }
+.section-head h2 { font-family:var(--site-font-heading); font-size:calc(25px * var(--site-heading-scale)); font-weight:500; letter-spacing:-.03em; margin:0; }
+.section-head span { font-size:11px; color:var(--muted); }
+.feature-grid { display:grid; grid-template-columns:1.45fr 1fr; gap:16px; }
+.feature { min-height:285px; border-radius:calc(18px * var(--site-radius-scale)); overflow:hidden; position:relative; background:linear-gradient(135deg,#1b423a,#456b59); color:white; padding:25px; display:flex; flex-direction:column; justify-content:end; }
+.feature:before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 80% 20%,#e8b66a44,transparent 33%),linear-gradient(0deg,#102720d9,transparent 75%); opacity:var(--site-decoration-opacity); }
+.feature > * { position:relative; }
+.feature-side { display:grid; gap:16px; }
+.mini-feature { border-radius:calc(18px * var(--site-radius-scale)); padding:20px; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; justify-content:space-between; min-height:134px; }
+.mini-feature .mini-top { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.1em; }
+.mini-feature h3 { font-family:var(--site-font-heading); font-weight:500; font-size:20px; line-height:1.2; margin:15px 0 0; }
+.category { display:inline-flex; align-items:center; width:max-content; border-radius:999px; background:#e8b66a; color:#25352e; padding:6px 10px; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.feature h2 { font-family:var(--site-font-heading); font-weight:500; font-size:clamp(26px,3.5vw,40px); line-height:1.1; letter-spacing:-.035em; max-width:650px; margin:13px 0 10px; }
+.feature p { color:#dce8e0; font-size:12px; line-height:1.55; max-width:600px; margin:0; }
+.meta { display:flex; gap:12px; align-items:center; color:var(--muted); font-size:10px; margin-top:17px; }
+.feature .meta { color:#c8d7cf; }
+.story-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.story { background:var(--surface); border:1px solid var(--line); border-radius:calc(15px * var(--site-radius-scale)); padding:18px; display:flex; flex-direction:column; min-height:205px; transition:transform .18s,border-color .18s; }
+.story:hover { transform:translateY(-2px); border-color:#9aafa2; }
+.story-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.story .cat { font-size:9px; text-transform:uppercase; letter-spacing:.1em; font-weight:800; color:var(--accent); }
+.save { border:0; background:transparent; color:var(--muted); font-size:19px; cursor:pointer; padding:0 3px; }
+.save.saved { color:var(--accent); }
+.story h3 { font-family:var(--site-font-heading); font-size:21px; line-height:1.18; letter-spacing:-.02em; font-weight:500; margin:14px 0 9px; }
+.story p { color:var(--muted); font-size:11px; line-height:1.55; margin:0; }
+.story .meta { margin-top:auto; padding-top:15px; }
+.story-actions { display:flex; justify-content:space-between; align-items:center; }
+.read-btn { border:0; padding:0; background:none; color:var(--site-primary); font-size:11px; font-weight:800; cursor:pointer; }
+.empty { background:var(--surface); border:1px dashed var(--line); border-radius:15px; padding:35px; text-align:center; color:var(--muted); grid-column:1/-1; }
+.bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:28px; }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:calc(16px * var(--site-radius-scale)); padding:20px; }
+.panel h3 { font-family:var(--site-font-heading); font-size:22px; font-weight:500; margin:0 0 15px; }
+.topic-list { display:flex; flex-wrap:wrap; gap:8px; }
+.topic-chip { border:1px solid var(--line); background:var(--surface-2); color:var(--site-on-background); border-radius:999px; padding:8px 11px; font-size:10px; cursor:pointer; }
+.topic-chip.on { background:var(--site-primary); color:white; border-color:var(--site-primary); }
+.brief-line { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:11px; gap:12px; }
+.brief-line:last-child { border-bottom:0; }
+.brief-line strong { font-weight:650; }
+.brief-line span { color:var(--muted); white-space:nowrap; }
+footer { padding:18px clamp(18px,4vw,56px); border-top:1px solid var(--line); color:var(--muted); font-size:10px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.modal-backdrop { position:fixed; inset:0; background:#0b1712a8; display:none; place-items:center; padding:20px; z-index:5; }
+.modal-backdrop.open { display:grid; }
+.modal { width:min(620px,100%); max-height:85vh; overflow:auto; background:var(--surface); color:var(--site-on-background); border-radius:18px; padding:27px; box-shadow:0 20px 80px #0004; }
+.modal-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.modal-close { border:0; background:var(--surface-2); color:var(--site-on-background); border-radius:50%; width:34px; height:34px; cursor:pointer; }
+.modal h2 { font-family:var(--site-font-heading); font-weight:500; font-size:31px; line-height:1.12; margin:15px 0; }
+.modal p { color:var(--muted); font-size:13px; line-height:1.7; }
+.note { font-size:10px; color:var(--muted); margin-top:20px; padding-top:13px; border-top:1px solid var(--line); }
+@media(max-width:800px) { .feature-grid,.bottom-grid { grid-template-columns:1fr; } .feature { min-height:255px; } .story-grid { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:540px) { .topbar { align-items:flex-start; } .date-label { display:none; } .story-grid { grid-template-columns:1fr; } .hero-bottom { align-items:flex-start; flex-direction:column; } .mini-feature { min-height:120px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">P</div><div>GÜNDEM PUSULASI<small>Günlük akıllı brifing</small></div></div>
+    <div class="top-actions"><span class="date-label">31 Aralık 2026 · Perşembe</span><button class="icon-btn" id="savedToggle">♡ Kaydedilenler <b id="savedCount">0</b></button></div>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">Günün panoraması · 31.12.2026</div>
+    <h1>Dünyayı anla.<br>Gündemi yakala.</h1>
+    <p>Teknolojiden ekonomiye, bilimden jeopolitiğe kadar merak ettiğin başlıklar tek bir yerde. Gürültüyü azalt, önemli olana odaklan.</p>
+    <div class="hero-bottom"><span><i class="live-dot"></i>Kişisel gündem akışın</span><span>9 konu başlığı · Kısa ve anlaşılır özetler</span></div>
+  </section>
+  <main>
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-filter="Tümü">Tümü</button>
+        <button class="tab" data-filter="Teknoloji ve yapay zekâ">Teknoloji & AI</button>
+        <button class="tab" data-filter="Ekonomi ve finans">Ekonomi</button>
+        <button class="tab" data-filter="Bilim ve uzay">Bilim & Uzay</button>
+        <button class="tab" data-filter="Siyaset ve dünya">Dünya</button>
+        <button class="tab" data-filter="Türkiye gündemi">Türkiye</button>
+        <button class="tab" data-filter="Savunma ve jeopolitik">Savunma</button>
+        <button class="tab" data-filter="Spor">Spor</button>
+        <button class="tab" data-filter="Sağlık">Sağlık</button>
+        <button class="tab" data-filter="Tarih ve kültür">Kültür</button>
+      </div>
+      <label class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Başlıklarda ara..."></label>
+    </div>
+    <div class="section-head"><h2>Öne çıkanlar</h2><span>Günün büyük resmi</span></div>
+    <div class="feature-grid">
+      <article class="feature">
+        <span class="category">Teknoloji & Yapay zekâ</span>
+        <h2>Yapay zekâ yarışında yeni dönem: Verimlilik, güven ve gerçek dünya etkisi</h2>
+        <p>Önümüzdeki dönemin belirleyicisi yalnızca daha büyük modeller değil; güvenilir sistemler, enerji verimliliği ve günlük hayatta ölçülebilir fayda olacak.</p>
+        <div class="meta"><span>Analiz</span><span>•</span><span>6 dk okuma</span></div>
+      </article>
+      <div class="feature-side">
+        <article class="mini-feature"><div class="mini-top"><span>Ekonomi & Finans</span><span>01</span></div><h3>2027'ye girerken küresel ekonomide izlenecek 5 gösterge</h3></article>
+        <article class="mini-feature"><div class="mini-top"><span>Bilim & Uzay</span><span>02</span></div><h3>Uzay araştırmalarında yeni hedefler ve özel sektörün rolü</h3></article>
+      </div>
+    </div>
+    <div class="section-head"><h2 id="feedTitle">Bugün bilmen gerekenler</h2><span id="resultCount">9 başlık</span></div>
+    <div class="story-grid" id="storyGrid"></div>
+    <div class="bottom-grid">
+      <section class="panel"><h3>İlgi alanların</h3><p style="font-size:11px;color:var(--muted);margin:-5px 0 14px">Akışını görmek istediğin konuları seç.</p><div class="topic-list" id="topicList"></div></section>
+      <section class="panel"><h3>Günün kısa notları</h3>
+        <div class="brief-line"><strong>Teknoloji</strong><span>Model güvenliği ve altyapı</span></div>
+        <div class="brief-line"><strong>Ekonomi</strong><span>Enflasyon, faiz ve büyüme</span></div>
+        <div class="brief-line"><strong>Jeopolitik</strong><span>Ticaret yolları ve enerji</span></div>
+        <div class="brief-line"><strong>Bilim</strong><span>Uzay görevleri ve keşifler</span></div>
+      </section>
+    </div>
+  </main>
+  <footer><span>GÜNDEM PUSULASI · Bilgiye sakin bir bakış.</span><span>Bu ekran bir arayüz prototipidir; haber içerikleri örnek amaçlıdır.</span></footer>
+</div>
+<div class="modal-backdrop" id="modalBackdrop"><article class="modal"><div class="modal-head"><span class="eyebrow" id="modalCategory">KONU</span><button class="modal-close" id="modalClose">✕</button></div><h2 id="modalTitle"></h2><p id="modalBody"></p><div class="note">Örnek içerik · Gerçek zamanlı haber veya kaynak doğrulaması içermez.</div></article></div>
+<script>
+const stories = [
+ {id:1,cat:'Teknoloji ve yapay zekâ',label:'Teknoloji & AI',title:'Yapay zekâ ajanları iş akışlarını nasıl dönüştürüyor?',desc:'Otonom görev yürütme, insan denetimi ve kurumsal kullanım alanlarında öne çıkan eğilimler.',time:'5 dk',body:'Yapay zekâ ajanları, tek bir soruya yanıt vermenin ötesine geçerek çok adımlı görevleri planlayıp yürütebilen sistemlere dönüşüyor. Kurumlar için asıl mesele; yetki sınırlarını belirlemek, sonuçları denetlemek ve güvenilir entegrasyonlar kurmak. Bu prototipteki metin, konuyu anlatan örnek bir editoryal özettir.'},
+ {id:2,cat:'Ekonomi ve finans',label:'Ekonomi',title:'Merkez bankalarının 2027 ajandasında hangi başlıklar var?',desc:'Faiz patikası, fiyat istikrarı ve küresel büyüme beklentileri birlikte okunmalı.',time:'4 dk',body:'Para politikasında enflasyonun seyri, ücretler, hizmet fiyatları ve finansal koşullar yakından izlenir. Faiz kararları tek bir veriye değil, verilerin oluşturduğu genel görünüme dayanır. Bu kart güncel bir karar veya tahmin bildirmemektedir.'},
+ {id:3,cat:'Bilim ve uzay',label:'Bilim & Uzay',title:'Ay ve Mars görevleri: İnsanlı keşif için sıradaki eşikler',desc:'Yaşam destek sistemleri, sürdürülebilir lojistik ve robotik keşif kritik önem taşıyor.',time:'6 dk',body:'Derin uzay görevlerinde radyasyondan korunma, kaynak kullanımı, enerji ve iletişim altyapısı temel mühendislik sorunları arasında. Robotik görevler, insanlı keşif öncesinde çevreyi tanımaya ve riskleri azaltmaya yardımcı olur.'},
+ {id:4,cat:'Siyaset ve dünya',label:'Dünya',title:'Küresel gündemde diplomasi ve ticaret koridorları',desc:'Bölgesel iş birlikleri, tedarik zincirleri ve enerji güvenliği ülkelerin önceliklerini şekillendiriyor.',time:'5 dk',body:'Ticaret koridorları yalnızca taşımacılık altyapısı değildir; limanlar, demiryolları, gümrük süreçleri, finansman ve diplomatik ilişkilerle birlikte işler. Jeopolitik risklerin artması, güzergâh çeşitlendirmesini stratejik bir konu haline getirir.'},
+ {id:5,cat:'Türkiye gündemi',label:'Türkiye',title:'Türkiye ekonomisinde yeni yılın takip edilecek verileri',desc:'Enflasyon, dış ticaret, istihdam ve bütçe görünümü ön plandaki göstergeler arasında.',time:'4 dk',body:'Türkiye ekonomisini değerlendirirken aylık enflasyonun yanında çekirdek göstergeler, beklentiler, cari denge, ihracatın kompozisyonu ve istihdam verileri de izlenmelidir. Bu içerik, belirli bir güncel veri açıklamasını aktarmayan örnek bir çerçevedir.'},
+ {id:6,cat:'Savunma ve jeopolitik',label:'Savunma',title:'Savunma teknolojilerinde insansız sistemlerin yükselişi',desc:'Otonomi, elektronik harp ve birlikte çalışabilirlik modern savunmanın ana tartışmaları.',time:'7 dk',body:'İnsansız sistemler keşif, gözetleme, lojistik ve arama-kurtarma gibi farklı görevlerde kullanılabiliyor. Bu alandaki değerlendirmelerde insan denetimi, siber güvenlik, elektronik dayanıklılık ve uluslararası hukuk boyutları birlikte ele alınmalı.'},
+ {id:7,cat:'Spor',label:'Spor',title:'Spor biliminde performansın yeni ölçüm yöntemleri',desc:'Yük takibi, toparlanma ve veri temelli antrenman kararları daha fazla önem kazanıyor.',time:'3 dk',body:'Modern performans analizinde antrenman yükü, uyku, toparlanma, hareket kalitesi ve sakatlık geçmişi birlikte değerlendirilir. Tek bir ölçüm sporcunun performansını açıklamaya yetmez; veriler uzman değerlendirmesiyle anlam kazanır.'},
+ {id:8,cat:'Sağlık',label:'Sağlık',title:'Koruyucu sağlıkta erken tarama ve yaşam tarzının yeri',desc:'Düzenli kontroller, hareket, beslenme ve uyku uzun vadeli sağlığın temel parçaları.',time:'4 dk',body:'Koruyucu sağlık yaklaşımı, kişisel risklere uygun taramalar ve sürdürülebilir alışkanlıklar üzerine kurulur. Hangi taramanın ne zaman yapılacağı yaş, aile öyküsü ve kişisel risklere göre sağlık profesyoneliyle belirlenmelidir.'},
+ {id:9,cat:'Tarih ve kültür',label:'Tarih & Kültür',title:'Tarihi mirasın korunmasında dijital arşivlerin rolü',desc:'Üç boyutlu belgeleme ve açık arşivler kültürel hafızaya erişimi genişletiyor.',time:'5 dk',body:'Dijital belgeleme, eserlerin ve tarihi yapıların durumunu kayıt altına alarak araştırma ve koruma çalışmalarına destek olur. Ancak dijital kopyalar, fiziksel koruma ve yerel toplulukların kültürel mirasla kurduğu ilişkiyi ikame etmez.'}
+];
+const topics = ['Teknoloji ve yapay zekâ','Ekonomi ve finans','Bilim ve uzay','Siyaset ve dünya','Türkiye gündemi','Savunma ve jeopolitik','Spor','Sağlık','Tarih ve kültür'];
+let activeFilter='Tümü', saved=new Set(), savedOnly=false, selectedTopics=new Set(topics);
+const grid=document.getElementById('storyGrid');
+function render(){
+ const q=document.getElementById('search').value.toLocaleLowerCase('tr');
+ const shown=stories.filter(s=>(activeFilter==='Tümü'||s.cat===activeFilter)&&(!savedOnly||saved.has(s.id))&&selectedTopics.has(s.cat)&&(s.title+' '+s.desc+' '+s.cat).toLocaleLowerCase('tr').includes(q));
+ grid.innerHTML=shown.length?shown.map(s=>`<article class="story"><div class="story-top"><span class="cat">${s.label}</span><button class="save ${saved.has(s.id)?'saved':''}" aria-label="Kaydet" data-save="${s.id}">${saved.has(s.id)?'♥':'♡'}</button></div><h3>${s.title}</h3><p>${s.desc}</p><div class="meta"><span>${s.time} okuma</span><span>•</span><div class="story-actions"><button class="read-btn" data-open="${s.id}">Özeti oku ↗</button></div></div></article>`).join(''):'<div class="empty">Bu filtrelerle eşleşen başlık bulunamadı. Aramayı veya konu seçimini değiştirebilirsin.</div>';
+ document.getElementById('resultCount').textContent=shown.length+' başlık';
+ document.getElementById('feedTitle').textContent=savedOnly?'Kaydedilen başlıklar':activeFilter==='Tümü'?'Bugün bilmen gerekenler':activeFilter;
+ document.getElementById('savedCount').textContent=saved.size;
+}
+function renderTopics(){document.getElementById('topicList').innerHTML=topics.map(t=>`<button class="topic-chip ${selectedTopics.has(t)?'on':''}" data-topic="${t}">${t}</button>`).join('');}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;savedOnly=false;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render();});
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('storyGrid').addEventListener('click',e=>{const saveBtn=e.target.closest('[data-save]');if(saveBtn){const id=Number(saveBtn.dataset.save);saved.has(id)?saved.delete(id):saved.add(id);render();return;}const openBtn=e.target.closest('[data-open]');if(openBtn){const s=stories.find(x=>x.id===Number(openBtn.dataset.open));document.getElementById('modalCategory').textContent=s.label;document.getElementById('modalTitle').textContent=s.title;document.getElementById('modalBody').textContent=s.body;document.getElementById('modalBackdrop').classList.add('open');}});
+document.getElementById('topicList').addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(!b)return;const t=b.dataset.topic;selectedTopics.has(t)?selectedTopics.delete(t):selectedTopics.add(t);renderTopics();render();});
+document.getElementById('savedToggle').addEventListener('click',()=>{savedOnly=!savedOnly;activeFilter='Tümü';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.filter==='Tümü'));document.getElementById('savedToggle').textContent=savedOnly?'♡ Tüm haberler':'♡ Kaydedilenler '+saved.size;render();});
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('open');}
+document.getElementById('modalClose').addEventListener('click',closeModal);
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+renderTopics();render();
+</script>
+</body>
+</html>
