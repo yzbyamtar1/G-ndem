@@ -1,0 +1,39 @@
+
+name: Android APK oluştur
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: SDK kur
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: ZIP dosyasını çıkar
+        run: unzip -o GundemPusulasi_Tabletten_APK_Projesi.zip
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: APK oluştur
+        working-directory: GundemPusulasiAndroid
+        run: gradle assembleDebug
+
+      - name: APK yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gundem-Pusulasi-APK
+          path: GundemPusulasiAndroid/app/build/outputs/apk/debug/app-debug.apk
